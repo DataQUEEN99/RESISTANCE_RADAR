@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1824">
+  <meta name="description" content="Explore antimicrobial resistance reference catalogue data.">
+  <title>RESISTANCE_RADAR | Reference Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="RESISTANCE_RADAR home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"></circle><circle cx="20" cy="20" r="8"></circle><path d="M20 3v17l12 12M20 20 5 28"></path><circle class="brand-dot" cx="20" cy="20" r="2.4"></circle></svg>
+        </span>
+        <span class="brand-copy"><strong>RESISTANCE<span>_</span>RADAR</strong><small>REFERENCE INTELLIGENCE</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="primary-nav">
+        <button class="nav-link active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-link" data-page="genes"><span class="nav-icon">⌬</span>Gene explorer</button>
+        <button class="nav-link" data-page="classes"><span class="nav-icon">◎</span>Resistance classes</button>
+        <button class="nav-link" data-page="analytics"><span class="nav-icon">▥</span>Analytics</button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-pulse"></span>
+        <div><strong>Reference catalogue</strong><small>Exploration, not clinical guidance</small></div>
+      </div>
+      <div class="sidebar-bottom">
+        <span class="sidebar-label">DATA SOURCE</span>
+        <span class="source-name">MySQL · resistance_radar</span>
+        <span class="sidebar-label updated-label">PLATFORM</span>
+        <span class="source-name">AMR reference intelligence</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-divider">/</span><strong id="current-section">Overview</strong></div>
+        <div class="topbar-actions">
+          <label class="global-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="global-search-input" type="search" placeholder="Search genes or resistance classes" autocomplete="off">
+            <kbd>↵</kbd>
+          </label>
+          <button class="icon-button" id="refresh-button" title="Refresh dashboard data" aria-label="Refresh dashboard data">↻</button>
+          <span class="avatar" aria-label="Reference workspace">RR</span>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <div id="app-message" class="app-message" role="status" aria-live="polite" hidden></div>
+
+        <section class="page-section active" id="page-overview">
+          <div class="page-heading heading-row">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span>ANTIMICROBIAL RESISTANCE REFERENCE DATA</div>
+              <h1>Reference intelligence,<br class="mobile-break"> made navigable.</h1>
+              <p class="page-subtitle">Explore resistance gene families, resistance classes, and their documented catalogue relationships.</p>
+            </div>
+            <div class="catalog-badge"><span class="badge-icon">⌘</span><span><strong>Catalogue view</strong><small>Evidence reference only</small></span></div>
+          </div>
+
+          <div class="section-title-row"><div><h2>Catalogue overview</h2><p>Live totals from your existing MySQL database</p></div><span class="live-label"><i></i> LIVE DATABASE</span></div>
+          <div class="metrics-grid">
+            <article class="metric-card metric-primary"><div class="metric-top"><span class="metric-icon icon-cyan">▤</span><span class="metric-tag">REFERENCE</span></div><div class="metric-value" id="stat-references">—</div><div class="metric-label">Reference records</div><div class="metric-foot">AMR reference catalogue</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-blue">⌬</span><span class="metric-tag">GENE DATA</span></div><div class="metric-value" id="stat-families">—</div><div class="metric-label">Resistance gene families</div><div class="metric-foot">Available catalogue entries</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-violet">◎</span><span class="metric-tag">CLASS DATA</span></div><div class="metric-value" id="stat-classes">—</div><div class="metric-label">Resistance classes</div><div class="metric-foot">Catalogue class records</div></article>
+            <article class="metric-card"><div class="metric-top"><span class="metric-icon icon-green">⌁</span><span class="metric-tag">ASSOCIATIONS</span></div><div class="metric-value" id="stat-relationships">—</div><div class="metric-label">Gene-class relationships</div><div class="metric-foot">Recorded catalogue links</div></article>
+          </div>
+
+          <div class="charts-grid overview-charts">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h3>Gene families by resistance class</h3><p>Classes with the most associated gene families</p></div><span class="chart-kicker">TOP CLASSES</span></div>
+              <div class="chart-area"><canvas id="class-chart" aria-label="Gene family count by resistance class"></canvas><div class="chart-empty" id="class-chart-empty">Loading catalogue analytics…</div></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><h3>Relationship distribution</h3><p>Families by number of linked resistance classes</p></div><span class="chart-kicker">DISTRIBUTION</span></div>
+              <div class="chart-area"><canvas id="distribution-chart" aria-label="Distribution of gene-class relationships"></canvas><div class="chart-empty" id="distribution-chart-empty">Loading catalogue analytics…</div></div>
+            </article>
+          </div>
+          <div class="disclaimer"><span class="disclaimer-icon">i</span><p><strong>Reference data, not a clinical decision tool.</strong> RESISTANCE_RADAR provides catalogue exploration only. It does not predict patient outcomes, estimate clinical prevalence, or make treatment recommendations.</p></div>
+        </section>
+
+        <section class="page-section" id="page-genes">
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>CATALOGUE BROWSER</div>
+            <h1>Gene explorer</h1>
+            <p class="page-subtitle">Browse resistance gene families and their documented resistance-class associations.</p>
+          </div>
+          <div class="panel table-panel">
+            <div class="panel-heading table-heading"><div><h3>Resistance gene families</h3><p id="gene-result-count">Loading gene families…</p></div><label class="table-search"><span>⌕</span><input id="gene-search-input" type="search" placeholder="Filter symbol or name"></label></div>
+            <div class="table-scroll"><table><thead><tr><th>GENE SYMBOL</th><th>GENE NAME</th><th>RESISTANCE MECHANISM</th><th>RESISTANCE CLASSES</th><th></th></tr></thead><tbody id="gene-table-body"><tr><td colspan="5"><div class="loading-state"><span class="spinner"></span>Loading catalogue entries</div></td></tr></tbody></table></div>
+            <div class="table-footer"><span id="gene-page-label">—</span><div class="pagination"><button id="gene-prev" aria-label="Previous page" disabled>‹</button><button id="gene-next" aria-label="Next page" disabled>›</button></div></div>
+          </div>
+        </section>
+
+        <section class="page-section" id="page-classes">
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>REFERENCE CATALOGUE</div>
+            <h1>Resistance classes</h1>
+            <p class="page-subtitle">Explore the AMRFinderPlus reference catalogue class records and their associated gene families.</p>
+          </div>
+          <div class="class-explorer panel">
+            <div class="class-select-copy"><span class="select-symbol">◎</span><div><h3>Explore a resistance class</h3><p>Select a class to view its associated gene families.</p></div></div>
+            <label class="select-wrap"><span class="sr-only">Resistance class</span><select id="class-select"><option value="">Loading resistance classes…</option></select><span class="select-chevron">⌄</span></label>
+          </div>
+          <div class="panel table-panel class-results-panel">
+            <div class="panel-heading table-heading"><div><h3 id="class-result-title">Resistance gene families</h3><p id="class-result-count">Choose a resistance class to begin</p></div></div>
+            <div class="table-scroll"><table><thead><tr><th>GENE SYMBOL</th><th>GENE NAME</th><th>RESISTANCE MECHANISM</th><th>RESISTANCE CLASSES</th><th></th></tr></thead><tbody id="class-gene-table-body"><tr><td colspan="5"><div class="empty-state">Select a resistance class above to explore associated gene families.</div></td></tr></tbody></table></div>
+          </div>
+          <div class="class-list-grid" id="class-list-grid"></div>
+        </section>
+
+        <section class="page-section" id="page-analytics">
+          <div class="page-heading">
+            <div class="eyebrow"><span class="eyebrow-dot"></span>CATALOGUE ANALYTICS</div>
+            <h1>Relationship analytics</h1>
+            <p class="page-subtitle">Summaries computed from gene-family and resistance-class links in your database.</p>
+          </div>
+          <div class="charts-grid analytics-charts">
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Gene families per resistance class</h3><p>Top classes by distinct associated families</p></div></div><div class="chart-area chart-large"><canvas id="analytics-class-chart" aria-label="Gene family count per resistance class"></canvas><div class="chart-empty" id="analytics-class-chart-empty">Loading catalogue analytics…</div></div></article>
+            <article class="panel chart-panel"><div class="panel-heading"><div><h3>Relationship distribution</h3><p>Number of families at each association count</p></div></div><div class="chart-area chart-large"><canvas id="analytics-distribution-chart" aria-label="Relationship count distribution"></canvas><div class="chart-empty" id="analytics-distribution-chart-empty">Loading catalogue analytics…</div></div></article>
+          </div>
+          <div class="panel table-panel top-genes-panel"><div class="panel-heading"><div><h3>Most-associated gene families</h3><p>Families with the highest number of resistance-class associations</p></div></div><div class="table-scroll"><table><thead><tr><th>GENE FAMILY</th><th>RESISTANCE-CLASS ASSOCIATIONS</th></tr></thead><tbody id="top-genes-body"><tr><td colspan="2"><div class="loading-state"><span class="spinner"></span>Loading catalogue analytics</div></td></tr></tbody></table></div></div>
+        </section>
+
+        <section class="page-section" id="page-search">
+          <div class="page-heading"><div class="eyebrow"><span class="eyebrow-dot"></span>CATALOGUE SEARCH</div><h1>Search results</h1><p class="page-subtitle" id="search-summary">Search by gene symbol, gene name, or resistance class.</p></div>
+          <div class="panel table-panel"><div class="panel-heading"><div><h3>Matching gene families</h3><p id="search-gene-count">—</p></div></div><div class="table-scroll"><table><thead><tr><th>GENE SYMBOL</th><th>GENE NAME</th><th>RESISTANCE MECHANISM</th><th>RESISTANCE CLASSES</th><th></th></tr></thead><tbody id="search-gene-body"><tr><td colspan="5"><div class="empty-state">Use the search field above to find catalogue entries.</div></td></tr></tbody></table></div></div>
+          <div class="panel table-panel search-class-panel"><div class="panel-heading"><div><h3>Matching resistance classes</h3><p id="search-class-count">—</p></div></div><div class="table-scroll"><table><thead><tr><th>RESISTANCE CLASS</th><th>ASSOCIATED GENE FAMILIES</th></tr></thead><tbody id="search-class-body"></tbody></table></div></div>
+        </section>
+
+        <footer class="footer"><div><span class="footer-brand">RESISTANCE<span>_</span>RADAR</span><span class="footer-separator">·</span><span>Antimicrobial Resistance Reference Intelligence Platform</span></div><span>Catalogue exploration only · Not for clinical decision-making</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="gene-dialog" id="gene-dialog">
+    <div class="dialog-header"><div><span class="eyebrow">GENE FAMILY DETAILS</span><h2 id="detail-gene-title">Gene details</h2></div><button class="icon-button close-dialog" id="close-dialog" aria-label="Close gene details">×</button></div>
+    <div id="gene-detail-content" class="dialog-content"></div>
+    <div class="dialog-footer">Catalogue evidence is descriptive reference information, not clinical guidance.</div>
+  </dialog>
+</body>
+</html>
